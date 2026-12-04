@@ -34,6 +34,14 @@ run 0 "$F" 'git branch -d feat/old'
 run 0 "$F" 'git worktree remove ../wt'
 run 0 "$M" 'git pull --ff-only origin main'
 run 0 "$M" 'git switch -c feat/x-2'
+run 0 "$F" 'git push github feat/x-1 && rm -f tmp.txt'
+run 0 "$F" 'git push -u github feat/x-1 && echo 1 +2'
+run 0 "$F" 'git worktree remove ../wt && rm -f x'
+run 0 "$F" 'git commit -m "fix: x" && git reset HEAD~0 --soft; echo --hard'
+run 0 "$M" 'git push github feat/x-1'
+run 0 "$M" "git -C $F push"
+run 0 "$M" "cd $F && git commit -m x"
+run 0 "$F" 'git push origin feat/main-page'
 
 # Blocked
 run 2 "$F" 'git commit --no-verify -m x'
@@ -59,6 +67,17 @@ run 2 "$F" 'git clean --force'
 run 2 "$F" 'git branch -D feat/old'
 run 2 "$F" 'git branch -d -f feat/old'
 run 2 "$F" 'git worktree remove --force ../wt'
+run 2 "$F" 'git push origin HEAD:refs/heads/main'
+run 2 "$F" 'git push origin feat/x-1 main'
+run 2 "$F" 'git push --repo=github main'
+run 2 "$F" 'git push --all origin'
+run 2 "$F" 'git push --mirror origin'
+run 2 "$M" 'git push origin HEAD'
+run 2 "$F" "cd $M && git push"
+run 2 "$F" "git -C $M commit -m x"
+run 2 "$F" 'git add .env.sample .env.local'
+run 2 "$F" 'git add config/.env.production'
+run 2 "$F" 'echo ok && git push -f origin feat/x-1'
 
 [ "$fail" = 0 ] && echo "block-forbidden: all cases pass"
 exit "$fail"

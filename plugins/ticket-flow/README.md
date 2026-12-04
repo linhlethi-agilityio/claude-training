@@ -14,6 +14,13 @@ Claude reads the ticket, decides what is open (and marks those decisions as assu
 /plugin install ticket-flow --marketplace linhlethi-agilityio/claude-training
 ```
 
+On Claude Code older than 2.1.275, add the marketplace first:
+
+```
+/plugin marketplace add linhlethi-agilityio/claude-training
+/plugin install ticket-flow@claude-training
+```
+
 Or for a whole repo, commit this to `.claude/settings.json`, then each teammate runs `claude plugin install ticket-flow@claude-training --scope project` once:
 
 ```json
@@ -60,6 +67,13 @@ Only for the stop list in the config: schema or migration changes, deleting user
 - The check command and other repo-specific commands are not pre-approved by the plugin; add them to the repo's `permissions.allow` so the run doesn't stop on prompts.
 - `git push` is pre-approved inside the commands. That is safe only while the hook is on; don't disable it.
 - Reading inline PR comments uses the GitHub MCP if it is set up; otherwise `gh api` asks for approval once per read.
+
+## Developing the plugin
+
+- Try a change before publishing: `claude --plugin-dir plugins/ticket-flow`.
+- Hook tests: `bash plugins/ticket-flow/hooks/test-block-forbidden.sh`.
+- Manifests: `claude plugin validate plugins/ticket-flow` and `claude plugin validate .`.
+- Users get the change after `/plugin marketplace update claude-training`.
 
 ## Credits
 

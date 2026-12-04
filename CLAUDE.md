@@ -14,6 +14,8 @@ Training repo. The app lives in `moneylover/` (Next.js 16 + React 19 + Supabase 
   2. Build: `fix-ticket` (branch, failing test, fix, verify, commit).
   3. Review: the `verifier` agent; `/code-review`; then `review-checklist` against `REVIEW.md`. Claude fixes Important findings itself and lists the rest in the PR.
   4. Ship: `/ticket-flow:open-pr` (push, PR, wait for CI + Claude review, fix Important findings). I read the PR and merge on GitHub, then `/ticket-flow:sync-main`.
+- Changing the plugin: sessions run the copy installed from GitHub `main`, not the files on your branch. Test a branch's plugin with `claude --plugin-dir plugins/ticket-flow`, and run `bash plugins/ticket-flow/hooks/test-block-forbidden.sh` and `claude plugin validate plugins/ticket-flow`. After merge, `/plugin marketplace update claude-training`.
+- Two guard hooks run on purpose: the plugin's `block-forbidden` and the repo's `.claude/hooks/block-forbidden.sh`, which still guards a clone without the plugin installed.
 - Also enabled: `security-guidance` (security review on every turn and commit) and `claude-md-management` (`/revise-claude-md`), both from `claude-plugins-official`.
 - Capstone (`notes/capstone/`): ask questions only in the tickets.
 - Parallel work: tickets run in parallel only if they touch different files. `to-tickets` and `brainstorming` check this; tickets that share files get split by layer or file, or ordered with "Blocked by".

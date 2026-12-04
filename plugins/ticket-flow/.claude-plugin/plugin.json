@@ -1,0 +1,12 @@
+{
+  "name": "ticket-flow",
+  "version": "1.0.0",
+  "description": "Ticket to green pull request with one human step, the merge: intake, design, test-first build, verifier, review triage, PR babysitting and git guardrails.",
+  "author": {
+    "name": "Linh Le"
+  },
+  "homepage": "https://github.com/linhlethi-agilityio/claude-training/tree/main/plugins/ticket-flow",
+  "repository": "https://github.com/linhlethi-agilityio/claude-training",
+  "license": "MIT",
+  "keywords": ["workflow", "tickets", "tdd", "code-review", "pull-request", "guardrails"]
+}

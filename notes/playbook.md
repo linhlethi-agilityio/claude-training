@@ -4,7 +4,7 @@ Full page: https://claude.ai/artifact/BuFAh7qUre7DSgxJJsBCTJ. This file is the s
 
 ## Flow: one command, one human step
 
-I type `/ship-ticket ML-008`. Claude runs every step below without stopping; I read the PR and merge.
+I type `/ticket-flow:ship-ticket ML-008`. The workflow is a plugin, `plugins/ticket-flow/`, so other repos can install it. Claude runs every step below without stopping; I read the PR and merge.
 
 | Step | Tool | Who |
 |---|---|---|
@@ -13,24 +13,41 @@ I type `/ship-ticket ML-008`. Claude runs every step below without stopping; I r
 | Build | `fix-ticket`, `pnpm check` until green | Claude |
 | Verify | `verifier` subagent; Claude fixes mismatches (3 rounds max) | Claude |
 | Review | `/code-review` + `review-checklist`; Claude fixes Important findings | Claude |
-| Ship | `/open-pr`: push, PR, CI + Claude review, fixes Important findings | Claude |
+| Ship | `/ticket-flow:open-pr`: push, PR, CI + Claude review, fixes Important findings | Claude |
 | **Merge** | Read the PR's "For the merger" section (assumed decisions, open findings), Evidence, Merge danger | **Me** |
-| After merge | `/sync-main` | Claude |
+| After merge | `/ticket-flow:sync-main` | Claude |
 
-Claude stops early only when the next step would change migrations or the schema, delete user data, touch secrets or auth, update a snapshot, or contradict a decision I wrote, or when a check is still red after 3 fixes (CLAUDE.md "Stop and ask only when"). Each step also runs on its own; `/grill-me` only when I want a design stress-tested. Claude never merges.
+Claude stops early only for the stop list in CLAUDE.md `## Ticket flow config`: migrations or the schema, deleting user data, secrets or auth, a snapshot update, weakening a guard, contradicting a decision I wrote, a client's question, or a check still red after 3 fixes. Each step also runs on its own; `/ticket-flow:grill-me` only when I want a design stress-tested. Claude never merges.
 
 ## Prompts I no longer type
 
 | Old prompt | Replaced by |
 |---|---|
 | "Fix [ticket] with the fix-ticket skill. Follow the decisions. Plan first." | Skill description triggers on "Fix ML-xxx"; the skill follows the ticket's decisions and shows a plan first. |
-| "Triage the findings with the review-checklist skill." | A fixed step in `/open-pr`; the Claude review on every PR follows the same checklist. |
+| "Triage the findings with the review-checklist skill." | A fixed step in `/ticket-flow:open-pr`; the Claude review on every PR follows the same checklist. |
 | "Check [story] with the ticket-intake skill." | Skill description triggers on "is it ready to build?". |
 | "Use git log and the tickets only, don't invent anything." | Standing rule in CLAUDE.md. |
-| "Commit only, don't push." / "Triage and wait for me." | `/ship-ticket` and `/open-pr` push the branch and fix Important findings themselves. The hook blocks pushes to `main`; the ruleset blocks merging without a green `unit`. |
+| "Commit only, don't push." / "Triage and wait for me." | `ship-ticket` and `open-pr` push the branch and fix Important findings themselves. The hook blocks pushes to `main`; the ruleset blocks merging without a green `unit`. |
 | "Plan first and wait for my approval." | Decisions Claude makes are written as `Decision (assumed):` in the ticket and listed in the PR; I check them once, at merge. |
 
 Rule of thumb: a skill description replaces "use skill X", a skill step replaces a repeated instruction, CLAUDE.md holds standing rules, and permissions, hooks and the GitHub ruleset enforce what must never happen.
+
+## Plugins and skills I checked
+
+Read from source on 4 Dec 2026: `anthropics/claude-plugins-official` (`e599fbc`), `obra/superpowers` (`22f0b46`), `mattpocock/skills` (`58af1d7`).
+
+| What | Decision | Why |
+|---|---|---|
+| `security-guidance` | Enabled | Security review on every turn and an agent review on every commit that traces data across files. It covers what a diff-only review misses. Each review is a model call. |
+| `claude-md-management` | Enabled | `/revise-claude-md` is "twice means write it down" as a command. No hooks. |
+| mattpocock `to-tickets` | Adapted into the plugin | Tickets get "Blocked by", plus "Touches" and "Parallel with" from me, so overlap shows up when the work is split. |
+| `code-review`, `pr-review-toolkit` | Not used | Same job as `/code-review` + `REVIEW.md`. |
+| `commit-commands` | Not used | Same as `open-pr`; its `clean_gone` runs `git branch -D` and `worktree remove --force`. |
+| `feature-dev` | Not used | Waits for my approval in two phases; the flow has one human step. |
+| `ralph-loop` | Not used | Loops until "done" (up to 50 rounds); `ship-ticket` stops after 3. |
+| `hookify` | Not used | `block-forbidden` already covers the rules; hookify runs Python on every tool call. |
+| The whole Superpowers plugin | Not used | `using-superpowers` forces a skill before every reply and `brainstorming` waits for approval. Adapted parts only. |
+| `typescript-lsp` | Optional | Needs `typescript-language-server` installed globally. |
 
 ## Default task prompt
 

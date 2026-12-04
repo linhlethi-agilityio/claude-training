@@ -9,11 +9,12 @@ Training repo. The app lives in `moneylover/` (Next.js 16 + React 19 + Supabase 
 - Test: `pnpm test` · single file: `pnpm jest <path>` · Lint: `pnpm lint` · Types: `pnpm typecheck`
 - Build: `pnpm build`. Needs `.env.local` (copy `.env.sample`); see ticket ML-001.
 - Git hooks: pre-commit runs `pnpm check`; pre-push runs `build`.
-- Ticket flow, one step per tool:
-  1. Decide: `ticket-intake` (is it ready?), `brainstorming` (approaches), `/grill-me` (stress-test). Decisions go into the ticket.
+- Ticket flow: `/ship-ticket ML-xxx` runs every step without stopping; **the only human step is the merge**. Each step also works on its own:
+  1. Decide: `ticket-intake` (is it ready?), `brainstorming` (approaches). Claude picks and writes the decisions into the ticket; a decision I didn't make is marked `Decision (assumed):`. `/grill-me` only when I ask for it.
   2. Build: `fix-ticket` (branch, failing test, fix, verify, commit).
-  3. Review: the `verifier` subagent checks the change against the ticket; `/code-review`; then triage every finding with `review-checklist` against `REVIEW.md`.
-  4. Ship: `/open-pr` (push, PR, CI + Claude review triage). I merge on GitHub, then `/sync-main`.
+  3. Review: the `verifier` subagent checks the change against the ticket; `/code-review`; then `review-checklist` against `REVIEW.md`. Claude fixes Important findings itself and lists the rest in the PR.
+  4. Ship: `/open-pr` (push, PR, wait for CI + Claude review, fix Important findings). I read the PR and merge on GitHub, then `/sync-main`.
+- **Stop and ask only when** the next step would change `supabase/migrations/` or the schema, delete or rewrite user data, touch secrets or auth rules, update a snapshot, or contradict a decision I wrote; or when the same check is still red after 3 fix attempts. Everything else: decide, write it down, keep going.
 - Capstone (`notes/capstone/`): ask questions only in the tickets.
 - Parallel work: before running tickets in parallel worktrees, check which files each one touches. Tickets that share files can't run in parallel as split; split them by layer or file, or order them.
 - Remote: `github` (GitHub) only: PRs, CI, Claude review and merges all happen there.

@@ -2,20 +2,22 @@
 
 Full page: https://claude.ai/artifact/BuFAh7qUre7DSgxJJsBCTJ. This file is the short version kept in the repo.
 
-## Flow: one step per tool
+## Flow: one command, one human step
 
-| Step | Tool | What I type |
+I type `/ship-ticket ML-008`. Claude runs every step below without stopping; I read the PR and merge.
+
+| Step | Tool | Who |
 |---|---|---|
-| Is the ticket ready? | `ticket-intake` skill | `Is ML-008 ready to build?` |
-| Approaches | `brainstorming` skill | `Brainstorm ML-008` |
-| Stress-test | `/grill-me` | `/grill-me` |
-| Build | `fix-ticket` skill, `pnpm check` until green | `Fix ML-008` |
-| Verify | `verifier` subagent (fresh context, fixes nothing) | `Use the verifier on ML-008` |
-| Review | `/code-review`, then `review-checklist` triage against `REVIEW.md` | `/code-review` |
-| Ship | `/open-pr` (push, PR, CI + Claude review triage) | `/open-pr ML-008` |
-| After merge | `/sync-main` | `/sync-main` |
+| Is the ticket ready? | `ticket-intake`: open questions get `Decision (assumed):` | Claude |
+| Approaches | `brainstorming` in autonomous mode, file-overlap check | Claude |
+| Build | `fix-ticket`, `pnpm check` until green | Claude |
+| Verify | `verifier` subagent; Claude fixes mismatches (3 rounds max) | Claude |
+| Review | `/code-review` + `review-checklist`; Claude fixes Important findings | Claude |
+| Ship | `/open-pr`: push, PR, CI + Claude review, fixes Important findings | Claude |
+| **Merge** | Read the PR's "For the merger" section (assumed decisions, open findings), Evidence, Merge danger | **Me** |
+| After merge | `/sync-main` | Claude |
 
-Decisions live in the ticket, never only in chat. I merge on GitHub; Claude never merges.
+Claude stops early only when the next step would change migrations or the schema, delete user data, touch secrets or auth, update a snapshot, or contradict a decision I wrote, or when a check is still red after 3 fixes (CLAUDE.md "Stop and ask only when"). Each step also runs on its own; `/grill-me` only when I want a design stress-tested. Claude never merges.
 
 ## Prompts I no longer type
 
@@ -25,7 +27,8 @@ Decisions live in the ticket, never only in chat. I merge on GitHub; Claude neve
 | "Triage the findings with the review-checklist skill." | A fixed step in `/open-pr`; the Claude review on every PR follows the same checklist. |
 | "Check [story] with the ticket-intake skill." | Skill description triggers on "is it ready to build?". |
 | "Use git log and the tickets only, don't invent anything." | Standing rule in CLAUDE.md. |
-| "Commit only, don't push." | `git push` needs my approval (local permission set to ask); `/open-pr` is how I ask for a push. |
+| "Commit only, don't push." / "Triage and wait for me." | `/ship-ticket` and `/open-pr` push the branch and fix Important findings themselves. The hook blocks pushes to `main`; the ruleset blocks merging without a green `unit`. |
+| "Plan first and wait for my approval." | Decisions Claude makes are written as `Decision (assumed):` in the ticket and listed in the PR; I check them once, at merge. |
 
 Rule of thumb: a skill description replaces "use skill X", a skill step replaces a repeated instruction, CLAUDE.md holds standing rules, and permissions, hooks and the GitHub ruleset enforce what must never happen.
 
@@ -66,3 +69,4 @@ Tickets run in parallel only if they touch different files. ML-006 and ML-007 bo
 - Trusted a "Verified" review finding that named a file that doesn't exist.
 - Pasted a token into chat.
 - Split two tickets that shared files and called it parallel work.
+- Stopped Claude at five steps per ticket to approve things the gates already check; now the merge is the only human step.

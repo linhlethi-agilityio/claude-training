@@ -10,19 +10,20 @@ Build only. Deciding what to build happens before (`ticket-intake`, `brainstormi
 ## 1. Check the ticket is ready
 
 - Read the ticket in `notes/tickets/<ID>-*.md` and the files it names.
-- Every open question must have a **Decision:** line. Follow the decisions; never re-decide them. If one is missing, or the approach is still open, stop and suggest the `brainstorming` skill or `/grill-me` instead of guessing.
+- Every open question must have a **Decision:** or **Decision (assumed):** line. Follow the decisions; never re-decide them. If one is missing, or the approach is still open: inside `/ship-ticket`, run the `brainstorming` skill in autonomous mode first; run on its own, stop and suggest `brainstorming` or `/ship-ticket` instead of guessing.
 - Reproduce the bug first (a temporary test, `pnpm build` or the UI). Don't trust the ticket's hypotheses until you have run them.
-- Show a short plan: files to change, the failing test, how you'll verify. Wait for approval.
+- Write a short plan (files to change, the failing test, how you'll verify) and keep going. Wait for approval only if the user asked to see the plan, or a CLAUDE.md "Stop and ask only when" case applies.
 
 ## 2. Branch
 
-`git switch -c fix/<ID>-<short-slug>` from an up-to-date `main`, as its own command. Never work on `main`.
+`git switch -c fix/<ID>-<short-slug>` from an up-to-date `main`, as its own command. Inside `/ship-ticket` the branch already exists; stay on it. Never work on `main`.
 
 ## 3. Failing test, then fix
 
 - Add the test next to the code in `__test__/`. Run only that file (`pnpm jest <path>`) and confirm it fails **for the right reason**.
 - Make the smallest fix that passes it. No unrelated refactoring.
-- Anything that depends on "today" needs `jest.useFakeTimers({ now })`. Never run `jest -u` to make a snapshot pass; show the snapshot diff and let the user decide.
+- Anything that depends on "today" needs `jest.useFakeTimers({ now })`.
+- Snapshots: a failing snapshot is a bug until proven otherwise. Find the cause; if the code is wrong, fix the code. If the snapshot itself must change, stop and show the diff with your reason (the hook blocks `jest -u`, and this is a CLAUDE.md "Stop and ask only when" case).
 
 ## 4. Verify
 
@@ -33,4 +34,4 @@ From `moneylover/`: `pnpm check` (typecheck + lint + tests) until it passes, plu
 - Ticket: `Status` → `Fixed on branch fix/<ID>-...`; tick only the acceptance criteria you verified.
 - Commits (Conventional Commits, never `--no-verify`): `fix(<ID>): <what changed>` with its test, then `docs(<ID>): <ticket update>`.
 
-Then tell the user the next step: the `verifier` subagent on the ticket, `/code-review`, triage with `review-checklist`, and `/open-pr` when they want to push.
+Inside `/ship-ticket`, continue with the next step. Run on its own, tell the user the next step: the `verifier` subagent on the ticket, `/code-review` with `review-checklist`, then `/open-pr`.

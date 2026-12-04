@@ -3,11 +3,15 @@ name: brainstorming
 description: Work out what to build and how before any code - echo the request, ask what is missing, lay out 2-3 approaches, and write the agreed design into the ticket. Use before planning a new feature, a capstone story, or a ticket whose approach is still open, or when the user asks to brainstorm or discuss a design.
 ---
 
-<!-- Adapted from obra/superpowers (skills/brainstorming, commit 22f0b463e7a5), MIT License, Copyright (c) 2025 Jesse Vincent. See .claude/skills/THIRD_PARTY_NOTICES.md. Changes: shortened; the design goes into the ticket instead of docs/superpowers/specs; no visual companion, builder-check subagent or writing-plans hand-off; repo-specific dependency check added. -->
+<!-- Adapted from obra/superpowers (skills/brainstorming, commit 22f0b463e7a5), MIT License, Copyright (c) 2025 Jesse Vincent. See .claude/skills/THIRD_PARTY_NOTICES.md. Changes: shortened; the design goes into the ticket instead of docs/superpowers/specs; no visual companion, builder-check subagent or writing-plans hand-off; repo-specific dependency check added; autonomous mode for /ship-ticket added. -->
 
 # Brainstorming
 
 You build what you believe the user wants, and that belief is usually thinner than it feels. This skill finds out what they want, and why, before anything gets built.
+
+## Autonomous mode
+
+Inside `/ship-ticket`, or when the user says "just go": don't hold a conversation. Do the reading and the dependency check below, pick the approach you would recommend, and write the design into the ticket with every decision you made marked `Decision (assumed):` and a one-line reason. Then hand over to `fix-ticket`. Stop only for the cases in CLAUDE.md "Stop and ask only when", or when the ticket shares files with unmerged work.
 
 ## First: what do you actually know?
 
@@ -45,7 +49,7 @@ Once they've picked an approach, write it into the ticket file:
 For a bigger change, offer `/grill-me` next to stress-test the design before building.
 
 <HARD-GATE>
-No product code, migrations, dependency installs or branches until the user approves the design written in the ticket. Reading and exploring are fine. After approval the next step is the `fix-ticket` skill.
+No product code, migrations, dependency installs or branches until the design is written in the ticket, and, outside autonomous mode, the user approves it. Reading and exploring are fine. The next step is the `fix-ticket` skill.
 </HARD-GATE>
 
 ## Red flags

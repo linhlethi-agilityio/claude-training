@@ -60,3 +60,7 @@ Append to the ticket's `## Open questions` section (create it if missing):
 ## 5. Report
 
 Reply with: per story, the verdict **Ready** / **Not ready (n questions)**, the code areas it touches, and a rough size (S/M/L). Do not start implementing until the open questions that block it are answered in the ticket.
+
+## Inside `/ship-ticket`
+
+Don't wait for answers. Below each question that isn't a CLAUDE.md "Stop and ask only when" case, write `Decision (assumed): <the proposed option>, because ...` and keep going; the merger checks these in the PR. Questions that are such a case stay open and stop the run.

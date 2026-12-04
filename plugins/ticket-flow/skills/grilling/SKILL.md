@@ -3,7 +3,7 @@ name: grilling
 description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
 ---
 
-<!-- From mattpocock/skills (skills/productivity/grilling, commit 6f7f7831a625), MIT License, Copyright (c) 2026 Matt Pocock. See .claude/skills/THIRD_PARTY_NOTICES.md. Only the "In this repo" section at the end is ours. -->
+<!-- From mattpocock/skills (skills/productivity/grilling, commit 6f7f7831a625), MIT License, Copyright (c) 2026 Matt Pocock. See THIRD_PARTY_NOTICES.md at the plugin root. Only the "With ticket-flow" section at the end is ours. -->
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
 
@@ -31,7 +31,7 @@ Finding _facts_ is your job, never the user's. When a frontier question needs a 
 
 The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
 
-## In this repo
+## With ticket-flow
 
 - When grilling a ticket's plan, include the dependency branch: which files and layers it touches, and whether another open ticket or branch touches the same ones. Overlap means the tickets can't run in parallel as split.
-- When the frontier is empty, write each decision into the ticket (`## Open questions` → **Decision:** lines), not only in chat. Code starts with the `fix-ticket` skill after that.
+- When the frontier is empty, write each decision into the ticket (`## Open questions` → **Decision:** lines), not only in chat. Code starts with the `fix-ticket` skill after that. Decisions made here are the human's, so they never get the `(assumed)` mark.

@@ -45,6 +45,10 @@ jobs:
           cache: pnpm
           cache-dependency-path: moneylover/pnpm-lock.yaml
 
+      - name: ticket-flow hook tests
+        working-directory: .
+        run: bash plugins/ticket-flow/hooks/test-block-forbidden.sh
+
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint

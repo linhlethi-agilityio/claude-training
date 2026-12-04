@@ -14,6 +14,9 @@ on:
     paths:
       - 'moneylover/**'
       - '.claude/**'
+      - 'plugins/**'
+      - 'CLAUDE.md'
+      - 'REVIEW.md'
       - '.github/workflows/**'
 
 concurrency:
@@ -48,15 +51,14 @@ jobs:
             PR NUMBER: ${{ github.event.pull_request.number }}
 
             Review this pull request for the moneylover app (Next.js 16, React 19, Supabase).
-            Read CLAUDE.md and follow the team checklist in
-            .claude/skills/review-checklist/SKILL.md, in its order:
+            Read CLAUDE.md and REVIEW.md, and follow the team checklist in
+            plugins/ticket-flow/skills/review-checklist/SKILL.md, in its order:
             correctness, tests, readability, security basics, scope.
 
             - Put each issue as an inline comment on the exact line, labelled
-              Blocker, Should fix or Nit, and say whether it is Verified or Suspected.
-            - Check the repo rules: amounts are whole numbers, server actions read the
-              user from the session, tests sit in __test__/ next to the code, and one
-              ticket per branch.
+              Important, Should fix or Nit (as defined in REVIEW.md), and say whether
+              it is Verified or Suspected.
+            - Check the "Repo rules" in REVIEW.md, and one ticket per branch.
             - End with one top-level comment: a short summary and a verdict
               (approve / approve with nits / changes requested).
             - Do not push commits or change files. Review only.

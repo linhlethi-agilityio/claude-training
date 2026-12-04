@@ -1,0 +1,17 @@
+{
+  "description": "ticket-flow guardrails: block skipped hooks, force pushes, pushes and commits to main, snapshot updates, env files and destructive git commands",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/block-forbidden.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

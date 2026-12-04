@@ -1,9 +1,10 @@
 # Third-party notices
 
-Some skills in this folder come from MIT-licensed projects:
+Some skills in this plugin come from MIT-licensed projects:
 
-- `brainstorming/`: adapted from [obra/superpowers](https://github.com/obra/superpowers) `skills/brainstorming` (commit `22f0b463e7a5`).
-- `grilling/`, `grill-me/`: from [mattpocock/skills](https://github.com/mattpocock/skills) `skills/productivity/` (commit `6f7f7831a625`); `grilling` has an added "In this repo" section.
+- `skills/brainstorming/`: adapted from [obra/superpowers](https://github.com/obra/superpowers) `skills/brainstorming` (commit `22f0b463e7a5`).
+- `skills/grilling/`, `skills/grill-me/`: from [mattpocock/skills](https://github.com/mattpocock/skills) `skills/productivity/` (commit `6f7f7831a625`); `grilling` has an added "With ticket-flow" section.
+- `skills/to-tickets/`: adapted from [mattpocock/skills](https://github.com/mattpocock/skills) `skills/engineering/to-tickets` (commit `58af1d7`).
 
 ## obra/superpowers
 

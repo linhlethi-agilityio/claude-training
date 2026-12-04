@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "claude-training",
+  "description": "Team workflow plugins from the claude-training repo.",
+  "owner": {
+    "name": "Linh Le"
+  },
+  "plugins": [
+    {
+      "name": "ticket-flow",
+      "description": "Ticket to green pull request with one human step, the merge: intake, design, test-first build, verifier, review triage, PR babysitting and git guardrails.",
+      "version": "1.0.0",
+      "source": "./plugins/ticket-flow",
+      "category": "development",
+      "homepage": "https://github.com/linhlethi-agilityio/claude-training/tree/main/plugins/ticket-flow"
+    }
+  ]
+}

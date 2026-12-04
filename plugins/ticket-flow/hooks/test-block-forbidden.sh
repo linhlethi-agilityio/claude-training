@@ -78,6 +78,14 @@ run 2 "$F" "git -C $M commit -m x"
 run 2 "$F" 'git add .env.sample .env.local'
 run 2 "$F" 'git add config/.env.production'
 run 2 "$F" 'echo ok && git push -f origin feat/x-1'
+run 2 "$F" '(git push origin main)'
+run 2 "$F" 'env X=1 git push -f origin feat/x-1'
+run 2 "$M" 'sudo git commit -m x'
+run 2 "$M" 'X=1 git commit -m x'
+run 2 "$F" "bash -c 'git push origin main'"
+run 2 "$M" 'git push -o ci.skip origin'
+run 2 "$F" "cd $M && cd - && cd $M && git push"
+run 2 "$F" 'git push origin HEAD:main)'
 
 [ "$fail" = 0 ] && echo "block-forbidden: all cases pass"
 exit "$fail"

@@ -41,6 +41,14 @@ fi
 has "${S}git[[:space:]]+worktree[[:space:]]+remove[[:space:]]${A}(-f|--force)${E}" &&
   block "git worktree remove --force throws away uncommitted work. Ask the user first."
 
+# Backstop for pushes wrapped in a way the per-command parser below doesn't follow
+# (`bash -c '...'`, `xargs`, ...): a push argument that is main or a force flag.
+P='(^|[[:space:];&|('"'"'"])' # start of a word, also after a quote
+Q='([[:space:];&|)'"'"'"]|$)' # end of a word, also before a quote
+has "${P}git[[:space:]]+push[[:space:]]${A}(-f|--force[^[:space:]]*|--mirror|--all)${Q}" && block "never force-push or push --all/--mirror."
+has "${P}git[[:space:]]+push[[:space:]]${A}([^[:space:]]+:)?(refs/heads/)?(main|master)${Q}" &&
+  block "main changes only through a merged pull request."
+
 # --- Per-command rules: push, commit, add -----------------------------------------
 # Split on && || ; | and follow `cd <dir>` and `git -C <dir>`, so the branch checked is
 # the one the command acts on. Quotes are not parsed; a quoted message that contains a
@@ -49,10 +57,15 @@ has "${S}git[[:space:]]+worktree[[:space:]]+remove[[:space:]]${A}(-f|--force)${E
 is_main() { [[ "$1" =~ ^(refs/heads/)?(main|master)$ ]]; }
 
 check_push() { # $1 = branch of the target repo, then the push arguments
-  local br=$1 remote="" refspecs=() a dst
+  local br=$1 remote="" refspecs=() a dst skip=0
   shift
   for a in "$@"; do
+    if [ "$skip" = 1 ]; then
+      skip=0
+      continue
+    fi
     case "$a" in
+    -o | --push-option | --receive-pack | --exec) skip=1 ;;
     -f | --force | --force-with-lease* | --force-if-includes | --mirror) block "never force-push." ;;
     --all | --branches) block "--all pushes main too; push the ticket branch by name." ;;
     --repo=*) remote=${a#--repo=} ;;
@@ -85,14 +98,29 @@ check_add() {
   return 0
 }
 
+resolve() { # base dir, path -> absolute dir; an unknown dir falls back to the session cwd
+  local p=$2
+  case "$p" in
+  "~") p=$HOME ;;
+  "~/"*) p="$HOME/${p#\~/}" ;;
+  -) p=$cwd ;;
+  /*) ;;
+  *) p="$1/$p" ;;
+  esac
+  [ -d "$p" ] && echo "$p" || echo "$cwd"
+}
+
 dir=$cwd
 while IFS= read -r seg; do
+  seg=$(sed -E 's/^[[:space:]({]+//; s/[[:space:])}]+$//' <<<"$seg")
   read -ra t <<<"$seg" || true
+  # Skip wrappers: VAR=value, env, sudo, command, time, nohup, exec.
+  while [ ${#t[@]} -gt 0 ] && [[ "${t[0]}" =~ ^([A-Za-z_][A-Za-z0-9_]*=.*|env|sudo|command|time|nohup|exec)$ ]]; do
+    t=("${t[@]:1}")
+  done
   [ ${#t[@]} -eq 0 ] && continue
   if [ "${t[0]}" = cd ]; then
-    nd=${t[1]:-$HOME}
-    [[ "$nd" == /* ]] || nd="$dir/$nd"
-    dir=$nd
+    dir=$(resolve "$dir" "${t[1]:-~}")
     continue
   fi
   [ "${t[0]}" = git ] || continue
@@ -102,9 +130,7 @@ while IFS= read -r seg; do
     case "${t[$i]}" in
     -C)
       i=$((i + 1))
-      gd=${t[$i]:-.}
-      [[ "$gd" == /* ]] || gd="$gdir/$gd"
-      gdir=$gd
+      gdir=$(resolve "$gdir" "${t[$i]:-.}")
       ;;
     -c) i=$((i + 1)) ;;
     esac

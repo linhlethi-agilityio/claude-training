@@ -10,13 +10,13 @@ Build only. Deciding what to build happens before (`ticket-intake`, `brainstormi
 ## 1. Check the ticket is ready
 
 - Read the ticket in `notes/tickets/<ID>-*.md` and the files it names.
-- Every open question must have a **Decision:** or **Decision (assumed):** line. Follow the decisions; never re-decide them. If one is missing, or the approach is still open, run the `brainstorming` skill in autonomous mode first instead of guessing silently.
+- Every open question must have a **Decision:** or **Decision (assumed):** line. Follow the decisions; never re-decide them. If one is missing, or the approach is still open: inside `/ship-ticket`, run the `brainstorming` skill in autonomous mode first; run on its own, stop and suggest `brainstorming` or `/ship-ticket` instead of guessing.
 - Reproduce the bug first (a temporary test, `pnpm build` or the UI). Don't trust the ticket's hypotheses until you have run them.
 - Write a short plan (files to change, the failing test, how you'll verify) and keep going. Wait for approval only if the user asked to see the plan, or a CLAUDE.md "Stop and ask only when" case applies.
 
 ## 2. Branch
 
-`git switch -c fix/<ID>-<short-slug>` from an up-to-date `main`, as its own command. Never work on `main`.
+`git switch -c fix/<ID>-<short-slug>` from an up-to-date `main`, as its own command. Inside `/ship-ticket` the branch already exists; stay on it. Never work on `main`.
 
 ## 3. Failing test, then fix
 
